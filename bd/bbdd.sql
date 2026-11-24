@@ -1,10 +1,9 @@
--- Base de datos de DevConnect (clon sencillo de StackOverflow)
+-- Creacion de base de datos
 CREATE DATABASE IF NOT EXISTS db_devconnect CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 USE db_devconnect;
 
--- USUARIOS
--- El password es VARCHAR(255) porque el hash BCRYPT ocupa 60 caracteres (y así cabe si cambia el algoritmo)
+-- Tabla USUARIOS
 CREATE TABLE tbl_usuarios (
   id INT NOT NULL AUTO_INCREMENT,
   username VARCHAR(30) NOT NULL,
@@ -16,8 +15,7 @@ CREATE TABLE tbl_usuarios (
   UNIQUE KEY uq_email (email)
 ) ENGINE=InnoDB;
 
--- PREGUNTAS
--- ON DELETE CASCADE: si se borra el usuario o la pregunta, se borra lo que depende de ellos
+-- tabla PREGUNTAS
 CREATE TABLE tbl_preguntas (
   id INT NOT NULL AUTO_INCREMENT,
   id_usuario INT NOT NULL,
@@ -28,7 +26,7 @@ CREATE TABLE tbl_preguntas (
   CONSTRAINT fk_pregunta_usuario FOREIGN KEY (id_usuario) REFERENCES tbl_usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- RESPUESTAS (máximo 500 caracteres)
+-- Tabla RESPUESTAS donde habra un máximo 500 caracteres en el texto
 CREATE TABLE tbl_respuestas (
   id INT NOT NULL AUTO_INCREMENT,
   id_pregunta INT NOT NULL,
@@ -40,8 +38,7 @@ CREATE TABLE tbl_respuestas (
   CONSTRAINT fk_respuesta_usuario FOREIGN KEY (id_usuario) REFERENCES tbl_usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- LIKES DE PREGUNTAS
--- El UNIQUE evita que un usuario haga más de un like a la misma pregunta
+-- tabla de LIKES DE PREGUNTAS el UNIQUE evita que un usuario haga más de un like a la misma pregunta
 CREATE TABLE tbl_likes_preguntas (
   id INT NOT NULL AUTO_INCREMENT,
   id_usuario INT NOT NULL,
@@ -52,7 +49,7 @@ CREATE TABLE tbl_likes_preguntas (
   CONSTRAINT fk_likep_pregunta FOREIGN KEY (id_pregunta) REFERENCES tbl_preguntas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- LIKES DE RESPUESTAS
+-- tabla de LIKES DE RESPUESTAS
 CREATE TABLE tbl_likes_respuestas (
   id INT NOT NULL AUTO_INCREMENT,
   id_usuario INT NOT NULL,
@@ -63,7 +60,7 @@ CREATE TABLE tbl_likes_respuestas (
   CONSTRAINT fk_liker_respuesta FOREIGN KEY (id_respuesta) REFERENCES tbl_respuestas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ADJUNTOS (de una pregunta O de una respuesta: el otro campo queda a NULL)
+-- tabla de  ADJUNTOS para los archivos
 CREATE TABLE tbl_adjuntos (
   id INT NOT NULL AUTO_INCREMENT,
   id_pregunta INT NULL,
@@ -75,8 +72,7 @@ CREATE TABLE tbl_adjuntos (
   CONSTRAINT fk_adjunto_respuesta FOREIGN KEY (id_respuesta) REFERENCES tbl_respuestas (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- AMISTADES
--- estado: 'pendiente' (solicitud enviada) o 'aceptada'
+-- tabla de AMISTADES donde mostraremos el estado: 'pendiente' (solicitud enviada) o 'aceptada'
 CREATE TABLE tbl_amistades (
   id INT NOT NULL AUTO_INCREMENT,
   id_solicitante INT NOT NULL,
@@ -88,7 +84,7 @@ CREATE TABLE tbl_amistades (
   CONSTRAINT fk_amistad_destinatario FOREIGN KEY (id_destinatario) REFERENCES tbl_usuarios (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- MENSAJES PRIVADOS (chat entre amigos)
+-- tabla MENSAJES PRIVADOS
 CREATE TABLE tbl_mensajes (
   id INT NOT NULL AUTO_INCREMENT,
   id_emisor INT NOT NULL,
