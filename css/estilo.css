@@ -244,7 +244,8 @@ main {
     flex-wrap: wrap;
 }
 
-/* Detalle de una pregunta (ver_pregunta.php) */
+/* Caja blanca: detalle de una pregunta y formulario de respuesta (ver_pregunta.php) */
+.caja,
 .detalle {
     background: var(--blanco);
     border: 1px solid var(--borde);
@@ -380,6 +381,18 @@ input[type="submit"].peligro {
 
 input[type="submit"].peligro:hover {
     background: var(--rojo);
+    color: var(--blanco);
+}
+
+/* Botón "Quitar me gusta" (el usuario ya ha dado like) */
+input[type="submit"].quitar {
+    background: #fff3e8;
+    color: var(--naranja);
+    border-color: var(--naranja);
+}
+
+input[type="submit"].quitar:hover {
+    background: var(--naranja);
     color: var(--blanco);
 }
 
