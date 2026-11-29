@@ -1,22 +1,22 @@
 <?php
+// este archivo recibe el formulario de editar_pregunta.php y guarda los cambios
 
-// Aquí se valida y se guarda el formulario de EDITAR PREGUNTA (editar_pregunta.php).
-// El botón del form tiene name="actualizar"
-
+// comprobamos que el usuario ha iniciado sesion
 include_once('../includes/comprobar_sesion.php');
 
-// Si no se viene del formulario, se vuelve a "Mis preguntas"
+// si no venimos del boton "actualizar" volvemos a mis preguntas
 if (!filter_has_var(INPUT_POST, 'actualizar')) {
     header('Location: ./mis_preguntas.php');
     exit();
 }
 
-// Se reciben los datos (trim quita los espacios del principio y del final)
+// recogemos los datos del formulario (trim quita los espacios de los lados)
 $idPregunta = $_POST['id_pregunta'];
 $titulo = trim($_POST['titulo']);
 $descripcion = trim($_POST['descripcion']);
 
-// Antes de nada se comprueba que la pregunta existe y es del usuario de la sesión
+// volvemos a comprobar que la pregunta es suya
+// porque el id oculto del formulario se puede cambiar desde el navegador
 $stmt = $conn->prepare("SELECT id FROM tbl_preguntas WHERE id = :id AND id_usuario = :yo");
 $stmt->bindParam(':id', $idPregunta);
 $stmt->bindParam(':yo', $_SESSION['id_usuario']);
@@ -27,28 +27,28 @@ if ($stmt->rowCount() == 0) {
     exit();
 }
 
-// Array donde se van guardando los errores encontrados
+// aqui vamos guardando los errores
 $errores = array();
 
-// TÍTULO (vacío o demasiado largo)
+// validamos el titulo: que no este vacio y que no pase de 150
 if (ValidaCampoVacio($titulo)) {
     $errores[] = "tituloVacio=true";
 } else if (mb_strlen($titulo) > 150) {
     $errores[] = "tituloMal=true";
 }
 
-// DESCRIPCIÓN
+// validamos la descripcion: que no este vacia
 if (ValidaCampoVacio($descripcion)) {
     $errores[] = "descripcionVacia=true";
 }
 
-// SI HAY ERRORES: se vuelve a la página de edición de esa pregunta
+// si hay errores volvemos al formulario y los enseñamos
 if (count($errores) > 0) {
     header("Location: ./editar_pregunta.php?id=" . $idPregunta . "&" . implode("&", $errores));
     exit();
 }
 
-// SI NO HAY ERRORES: se actualiza la pregunta (consulta preparada contra inyección SQL)
+// si todo esta bien hacemos el UPDATE con consulta preparada (evita inyeccion SQL)
 $sql = "UPDATE tbl_preguntas SET titulo = :titulo, descripcion = :descripcion WHERE id = :id AND id_usuario = :yo";
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':titulo', $titulo);
@@ -57,9 +57,11 @@ $stmt->bindParam(':id', $idPregunta);
 $stmt->bindParam(':yo', $_SESSION['id_usuario']);
 $stmt->execute();
 
-// Se suben los archivos nuevos (si hay). Es una pregunta, así que id_respuesta va a NULL
+// subimos los archivos nuevos si hay
+// como es una pregunta y no una respuesta, el id de respuesta va a null
 $sinRespuesta = null;
 SubirAdjuntos($conn, 'adjuntos', $idPregunta, $sinRespuesta);
 
+// volvemos a mis preguntas con mensaje de ok
 header('Location: ./mis_preguntas.php?editada=true');
 exit();

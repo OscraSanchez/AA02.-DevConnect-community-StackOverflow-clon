@@ -1,27 +1,28 @@
 <?php
+// comprobamos que el usuario ha iniciado sesion
 include_once('../includes/comprobar_sesion.php');
 
-// ID del usuario cuyo perfil queremos ver (si no llega, 0)
+// cogemos el id del usuario que queremos ver de la url, si no viene ponemos 0
 $idPerfil = isset($_GET['id']) ? $_GET['id'] : 0;
 
-// ---------------- 1) DATOS DEL USUARIO ----------------
+// 1) sacamos los datos del usuario
 $sql = "SELECT id, username, nombre_real FROM tbl_usuarios WHERE id = :id";
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':id', $idPerfil);
 $stmt->execute();
 $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// Si el usuario no existe, volvemos a Amigos (antes de pintar nada)
+// si el usuario no existe volvemos a amigos
 if (!$usuario) {
     header('Location: ./amigos.php');
     exit();
 }
 
-// ¿Es mi propio perfil?
+// miramos si el perfil es el mio
 $esMiPerfil = ($usuario['id'] == $_SESSION['id_usuario']);
 
-// ---------------- 2) RELACIÓN DE AMISTAD CON ESTE USUARIO ----------------
-// Se busca en los dos sentidos (lo he enviado yo o me lo ha enviado él)
+// 2) miramos si hay amistad o solicitud con este usuario
+// se mira en los dos sentidos: si la envie yo o si me la envio el
 $sql = "SELECT id_solicitante, estado FROM tbl_amistades
         WHERE (id_solicitante = :yo1 AND id_destinatario = :otro1)
         OR (id_solicitante = :otro2 AND id_destinatario = :yo2)";
@@ -33,7 +34,7 @@ $stmt->bindParam(':otro2', $usuario['id']);
 $stmt->execute();
 $amistad = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// ---------------- 3) PREGUNTAS PUBLICADAS POR ESTE USUARIO ----------------
+// 3) sacamos las preguntas que ha publicado este usuario con sus likes y respuestas
 $sql = "SELECT p.id, p.titulo, p.fecha,
         (SELECT COUNT(*) FROM tbl_respuestas WHERE id_pregunta = p.id) AS num_respuestas,
         (SELECT COUNT(*) FROM tbl_likes_preguntas WHERE id_pregunta = p.id) AS likes
@@ -48,7 +49,7 @@ $preguntas = $stmt->fetchAll(PDO::FETCH_ASSOC);
 include_once('../includes/cabecera.php');
 ?>
 
-<!-- ------------------ CABECERA DEL PERFIL ------------------ -->
+<!-- parte de arriba del perfil: avatar, nombre y username -->
 <div class="perfil">
     <span class="avatar grande"><?php echo Inicial($usuario['nombre_real']); ?></span>
     <div>
@@ -58,21 +59,24 @@ include_once('../includes/cabecera.php');
 
     <div class="acciones">
         <?php
-        // Según la relación de amistad se muestra una cosa u otra
+        // segun la amistad que haya mostramos un boton u otro
         if ($esMiPerfil) {
+            // es mi perfil
             echo "<span class='etiqueta'>Este es tu perfil</span>";
         } else if (!$amistad) {
-            // No hay relación: botón para enviar solicitud
+            // no hay nada: boton para enviar solicitud
             echo "<form action='./solicitar_amistad.php' method='post' class='en-linea'>";
             echo "<input type='hidden' name='id_destinatario' value='" . $usuario['id'] . "'>";
             echo "<input type='submit' value='Enviar solicitud de amistad'>";
             echo "</form>";
         } else if ($amistad['estado'] == 'pendiente' && $amistad['id_solicitante'] == $_SESSION['id_usuario']) {
+            // la solicitud la he enviado yo y aun no ha contestado
             echo "<span class='etiqueta'>Solicitud enviada</span>";
         } else if ($amistad['estado'] == 'pendiente') {
-            // Me la ha enviado él: se responde desde la página de Amigos
+            // me la ha enviado el: la contesto desde la pagina de amigos
             echo "<a class='boton' href='./amigos.php'>Responder solicitud</a>";
         } else {
+            // somos amigos: se puede abrir el chat
             echo "<span class='etiqueta verde'>Sois amigos</span> ";
             echo "<a class='boton' href='./chat.php?id=" . $usuario['id'] . "'>Chat</a>";
         }
@@ -80,13 +84,15 @@ include_once('../includes/cabecera.php');
     </div>
 </div>
 
-<!-- ------------------ PREGUNTAS DEL USUARIO ------------------ -->
+<!-- lista de preguntas del usuario -->
 <h2>Preguntas publicadas</h2>
 <?php
+// si no tiene preguntas mostramos un aviso
 if (count($preguntas) == 0) {
     echo "<div class='vacio'>Este usuario todavía no ha publicado preguntas.</div>";
 }
 
+// una caja por cada pregunta con enlace para verla
 foreach ($preguntas as $pregunta) {
     echo "<div class='pregunta'>";
     echo "<div class='contadores'>";
