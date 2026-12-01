@@ -896,9 +896,63 @@ footer {
         width: 100%;
     }
 
-    .lado-azul {
+    /* la barra de arriba baja a dos lineas si no cabe */
+    .barra {
+        flex-wrap: wrap;
+        padding: 6px 10px;
+    }
+
+    .usuario {
+        font-size: 13px;
+    }
+
+    /* titulos mas pequeños para que quepan en la pantalla */
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+
+    main {
+        padding: 0 10px 16px;
+    }
+
+    main::before {
+        margin: 3px -7px 14px;
+    }
+
+        /* en movil la ventana del login ocupa todo el ancho */
+    body.portada {
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .tarjeta-auth {
         width: 100%;
-        margin: 12px 12px 0;
+        min-height: 0;
+    }
+
+    /* el bloque azul va arriba, sin salirse por los lados */
+    .lado-azul {
+        width: auto;
+        flex-basis: 100%;
+        min-height: 0;
+        margin: 10px 10px 0;
+        padding: 22px 20px;
+    }
+
+    .lado-azul h1 {
+        font-size: 36px;
+    }
+
+    .lado-azul p,
+    .lado-azul li {
+        font-size: 15px;
+    }
+
+    .lado-form {
+        padding: 22px 20px;
+    }
+
+    .lado-form h2 {
+        font-size: 28px;
     }
 
     .pregunta {
