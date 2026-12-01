@@ -68,6 +68,8 @@ function SubirAdjuntos($conn, $campo, $idPregunta, $idRespuesta) {
 
         // Se le da un nombre único para que dos archivos con el mismo nombre no se pisen
         $nombreArchivo = uniqid() . "." . $extension;
+        // Si la carpeta uploads no existe (Git no guarda carpetas vacías), se crea
+        if (!is_dir("../uploads")) { mkdir("../uploads"); }
         move_uploaded_file($_FILES[$campo]['tmp_name'][$i], "../uploads/" . $nombreArchivo);
 
         $sql = "INSERT INTO tbl_adjuntos (id_pregunta, id_respuesta, nombre_original, nombre_archivo) VALUES (:idpregunta, :idrespuesta, :original, :archivo)";
