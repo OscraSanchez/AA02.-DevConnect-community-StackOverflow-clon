@@ -25,6 +25,8 @@ if ($usuario && password_verify($password, $usuario['password'])) {
     session_start();
     $_SESSION['id_usuario'] = $usuario['id'];
     $_SESSION['nombre_real'] = $usuario['nombre_real'];
+    // marcamos que acaba de entrar para que suene el sonido de inicio una sola vez
+    $_SESSION['sonido_inicio'] = true;
     header('Location: ../preguntas/preguntas.php');
     exit();
 } else {
