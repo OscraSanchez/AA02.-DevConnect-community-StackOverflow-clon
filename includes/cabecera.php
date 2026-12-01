@@ -14,6 +14,16 @@ $paginaActual = basename($_SERVER['SCRIPT_NAME']);
 </head>
 <body>
 
+<?php
+// sonido de inicio de windows: solo suena justo despues de iniciar sesion
+// (se usa la etiqueta audio de HTML, sin JavaScript)
+if (isset($_SESSION['sonido_inicio'])) {
+    echo "<audio src='../video/Sonido_entrada_de_WindowsXP.mp3' autoplay></audio>";
+    // lo borramos para que no vuelva a sonar en cada pagina
+    unset($_SESSION['sonido_inicio']);
+}
+?>
+
 <header>
     <div class="barra">
         <a class="logo" href="../preguntas/preguntas.php"><span class="logo-icono">&lt;/&gt;</span> Dev<strong>Connect</strong></a>
