@@ -1,5 +1,6 @@
 <?php
 
+// Cierra la sesión del usuario y vuelve al login
 session_start();
 
 // Destruimos todas las variables de sesión
@@ -12,4 +13,3 @@ session_destroy();
 header('Location: ./login.php');
 
 exit();
-?>

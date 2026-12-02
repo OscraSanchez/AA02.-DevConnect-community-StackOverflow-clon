@@ -1,7 +1,9 @@
 <?php
 
+// Envía una solicitud de amistad a otro usuario
 include_once('../includes/comprobar_sesion.php');
 
+// Si no llega a quién va la solicitud, se vuelve a amigos
 if (!filter_has_var(INPUT_POST, 'id_destinatario')) {
     header('Location: ./amigos.php');
     exit();
@@ -15,6 +17,7 @@ if ($idDestinatario == $_SESSION['id_usuario']) {
     exit();
 }
 
+// el try/catch es por si falla la base de datos (por ejemplo si el usuario no existe)
 try {
     // Se comprueba que no exista ya una solicitud o amistad entre los dos (en cualquier sentido)
     $sql = "SELECT id FROM tbl_amistades
@@ -27,6 +30,7 @@ try {
     $stmt->bindParam(':yo2', $_SESSION['id_usuario']);
     $stmt->execute();
 
+    // si no hay nada entre los dos, se crea la solicitud (el estado por defecto es 'pendiente')
     if ($stmt->rowCount() == 0) {
         $stmt = $conn->prepare("INSERT INTO tbl_amistades (id_solicitante, id_destinatario) VALUES (:yo, :otro)");
         $stmt->bindParam(':yo', $_SESSION['id_usuario']);

@@ -9,7 +9,9 @@
 @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css');
 @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
-/* colores y medidas que se repiten */
+/* colores y medidas que se repiten.
+   se guardan en variables (--nombre) y luego se usan con var(--nombre),
+   asi si quiero cambiar un color solo lo cambio aqui */
 :root {
     --escritorio: #008080;   /* el verde azulado del fondo de windows */
     --gris: #c0c0c0;         /* gris de las ventanas */
@@ -79,9 +81,18 @@ h1, h2, h3 {
     line-height: 1.1;
 }
 
-h1 { font-size: 34px; }
-h2 { font-size: 26px; margin-top: 24px; }
-h3 { font-size: 22px; }
+h1 {
+    font-size: 34px;
+}
+
+h2 {
+    font-size: 26px;
+    margin-top: 24px;
+}
+
+h3 {
+    font-size: 22px;
+}
 
 a {
     color: var(--azul);
@@ -251,10 +262,31 @@ header {
     color: #c8a000;
 }
 
-.lateral a[href*="preguntas.php"]::before      { content: "\f07b"; }  /* carpeta */
-.lateral a[href*="mis_preguntas"]::before      { content: "\f07c"; }  /* carpeta abierta */
-.lateral a[href*="nueva_pregunta"]::before     { content: "\f044"; color: var(--azul); }  /* lapiz */
-.lateral a[href*="amigos"]::before             { content: "\f500"; color: var(--verde); } /* personas */
+/* [href*="..."] coge los enlaces cuyo href contiene ese texto,
+   asi cada opcion tiene su icono sin tocar el PHP.
+   el content es el codigo del icono en Font Awesome */
+
+/* Preguntas: carpeta */
+.lateral a[href*="preguntas.php"]::before {
+    content: "\f07b";
+}
+
+/* Mis preguntas: carpeta abierta */
+.lateral a[href*="mis_preguntas"]::before {
+    content: "\f07c";
+}
+
+/* Hacer una pregunta: lapiz */
+.lateral a[href*="nueva_pregunta"]::before {
+    content: "\f044";
+    color: var(--azul);
+}
+
+/* Amigos: personas */
+.lateral a[href*="amigos"]::before {
+    content: "\f500";
+    color: var(--verde);
+}
 
 /* la pagina en la que estas sale seleccionada en azul, como en windows */
 .lateral a:hover,
@@ -275,7 +307,8 @@ main {
     position: relative;
 }
 
-/* barra de titulo azul de la ventana principal */
+/* barra de titulo azul de la ventana principal.
+   ::before mete un elemento antes del contenido sin tener que ponerlo en el HTML */
 main::before {
     content: "DevConnect.exe";
     display: block;
@@ -438,10 +471,11 @@ form[action*="dar_like"]::before {
     left: 11px;
     top: 50%;
     transform: translateY(-50%);
-    pointer-events: none;    /* para que el click llegue al boton */
+    pointer-events: none;    /* el icono no se puede clicar, asi el click llega al boton */
 }
 
-/* si ya has dado like, el corazon sale relleno */
+/* si ya has dado like, el corazon sale relleno.
+   :has(.quitar) = "si el formulario tiene dentro el boton con clase quitar" */
 form[action*="dar_like"]:has(.quitar)::before {
     font-weight: 900;
 }
@@ -525,7 +559,8 @@ input[type="file"] {
     box-shadow: inset 1px 1px var(--negro);
 }
 
-/* el boton "Elegir archivos" con el mismo relieve que el resto de botones */
+/* el boton "Elegir archivos" con el mismo relieve que el resto de botones.
+   ::file-selector-button es la parte del boton dentro del input file */
 input[type="file"]::file-selector-button {
     font: inherit;
     background: var(--gris);
@@ -587,10 +622,26 @@ input[type="submit"]:focus-visible,
     margin-right: 6px;
 }
 
-.boton[href*="nueva_pregunta"]::before { content: "\f067"; }               /* + */
-.boton[href*="editar"]::before         { content: "\f044"; }               /* lapiz */
-.boton[href*="chat"]::before           { content: "\f086"; color: var(--azul); } /* bocadillos */
-.boton[href*="amigos"]::before         { content: "\f500"; }               /* personas */
+/* boton de hacer pregunta: + */
+.boton[href*="nueva_pregunta"]::before {
+    content: "\f067";
+}
+
+/* boton de editar: lapiz */
+.boton[href*="editar"]::before {
+    content: "\f044";
+}
+
+/* boton del chat: bocadillos */
+.boton[href*="chat"]::before {
+    content: "\f086";
+    color: var(--azul);
+}
+
+/* boton de amigos: personas */
+.boton[href*="amigos"]::before {
+    content: "\f500";
+}
 
 .boton.secundario {
     font-weight: normal;
@@ -729,6 +780,34 @@ form[action*="enviar_mensaje"] {
     flex-direction: column;
     gap: 8px;
     margin-bottom: 12px;
+}
+
+/* el enlace de "Actualizar mensajes" del chat con aspecto de boton de windows
+   (se selecciona por el enlace que va a chat.php dentro de un parrafo) */
+main > p > a[href*="chat.php"] {
+    display: inline-block;
+    background: var(--gris);
+    color: var(--negro);
+    text-decoration: none;
+    padding: 4px 14px;
+    border: 2px solid;
+    border-color: var(--blanco) var(--negro) var(--negro) var(--blanco);
+    box-shadow: inset -1px -1px var(--gris-oscuro), inset 1px 1px #dfdfdf;
+}
+
+/* icono de recargar delante */
+main > p > a[href*="chat.php"]::before {
+    content: "\f2f9";
+    font-family: var(--iconos);
+    font-weight: 900;
+    color: var(--verde);
+    margin-right: 6px;
+}
+
+/* al pulsarlo se hunde como los demas botones */
+main > p > a[href*="chat.php"]:active {
+    border-color: var(--negro) var(--blanco) var(--blanco) var(--negro);
+    box-shadow: inset 1px 1px var(--gris-oscuro);
 }
 
 /* los mensajes del otro son grises y los mios amarillos (como los tooltips) */
@@ -877,7 +956,8 @@ footer {
     padding: 20px;
 }
 
-/* ---------- version movil ---------- */
+/* ---------- version movil ----------
+   todo lo de dentro solo se aplica si la pantalla mide 760px o menos */
 @media (max-width: 760px) {
     .layout {
         flex-direction: column;
@@ -907,8 +987,13 @@ footer {
     }
 
     /* titulos mas pequeños para que quepan en la pantalla */
-    h1 { font-size: 28px; }
-    h2 { font-size: 22px; }
+    h1 {
+        font-size: 28px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
 
     main {
         padding: 0 10px 16px;

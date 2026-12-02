@@ -1,5 +1,5 @@
+<!-- aqui se cierran el main y el div layout que se abren en cabecera.php -->
     </main>
 </div>
- <!-- temporal -->
 </body>
 </html>

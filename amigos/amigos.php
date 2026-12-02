@@ -1,14 +1,17 @@
 <?php
+// Página de amigos: buscar usuarios para agregar, solicitudes recibidas y lista de amigos
 include_once('../includes/comprobar_sesion.php');
 include_once('../includes/cabecera.php');
 
 // Textos de los dos buscadores de esta página (vacíos si no se ha buscado)
+// isset(...) ? ... : "" es un if corto: si existe coge el valor y si no, texto vacío
 $usuario = isset($_GET['usuario']) ? trim($_GET['usuario']) : "";
 $amigo = isset($_GET['amigo']) ? trim($_GET['amigo']) : "";
 
 // ---------------- 1) BUSCAR USUARIOS DE LA WEB PARA AGREGAR ----------------
 $usuarios = array();
 if ($usuario != "") {
+    // los % del LIKE sirven para buscar el texto en cualquier parte del nombre
     $buscarUsuario = "%" . $usuario . "%";
 
     // La subconsulta "estado" dice si ya hay una solicitud o amistad con ese usuario (si no hay nada, es NULL)
@@ -37,7 +40,7 @@ $sql = "SELECT a.id, u.nombre_real, u.username
 $stmt = $conn->prepare($sql);
 $stmt->bindParam(':yo', $_SESSION['id_usuario']);
 $stmt->execute();
-$solicitudes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$solicitudes = $stmt->fetchAll(PDO::FETCH_ASSOC); // solicitudes que me han enviado y aún no he contestado
 
 // ---------------- 3) MIS AMIGOS (con filtro opcional) ----------------
 // El IF coge al "otro" usuario, sea quien sea el que envió la solicitud.
@@ -56,12 +59,17 @@ $stmt->bindParam(':yo3', $_SESSION['id_usuario']);
 $stmt->bindParam(':buscar1', $buscarAmigo);
 $stmt->bindParam(':buscar2', $buscarAmigo);
 $stmt->execute();
-$amigos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$amigos = $stmt->fetchAll(PDO::FETCH_ASSOC); // lista de mis amigos
 ?>
 
 <h1>Amigos</h1>
 
-<?php if (isset($_GET['solicitud'])) {echo "<p class='ok'>Solicitud de amistad enviada.</p>"; } ?>
+<?php
+// mensaje que llega desde solicitar_amistad.php
+if (isset($_GET['solicitud'])) {
+    echo "<p class='ok'>Solicitud de amistad enviada.</p>";
+}
+?>
 
 <!-- ------------------ BUSCAR USUARIOS PARA AGREGAR ------------------ -->
 <h2>Agregar amigos</h2>
@@ -71,6 +79,7 @@ $amigos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 </form>
 
 <?php
+// resultados del buscador (solo si se ha buscado algo)
 if ($usuario != "") {
     if (count($usuarios) == 0) {
         echo "<div class='vacio'>No se ha encontrado ningún usuario.</div>";
@@ -78,8 +87,16 @@ if ($usuario != "") {
 
     foreach ($usuarios as $fila) {
         echo "<div class='pregunta'>";
-        echo "<div class='cuerpo persona'><span class='avatar'>" . Inicial($fila['nombre_real']) . "</span>";
-        echo "<div><a href='./perfil.php?id=" . $fila['id'] . "'>" . Limpiar($fila['nombre_real']) . "</a><br><span class='info'>@" . Limpiar($fila['username']) . "</span></div></div>";
+
+        // avatar, nombre (con enlace a su perfil) y username
+        echo "<div class='cuerpo persona'>";
+        echo "<span class='avatar'>" . Inicial($fila['nombre_real']) . "</span>";
+        echo "<div>";
+        echo "<a href='./perfil.php?id=" . $fila['id'] . "'>" . Limpiar($fila['nombre_real']) . "</a><br>";
+        echo "<span class='info'>@" . Limpiar($fila['username']) . "</span>";
+        echo "</div>";
+        echo "</div>";
+
         echo "<div class='acciones'>";
 
         // Según el estado se muestra un botón o un texto
@@ -109,8 +126,17 @@ if (count($solicitudes) == 0) {
 
 foreach ($solicitudes as $solicitud) {
     echo "<div class='pregunta'>";
-    echo "<div class='cuerpo persona'><span class='avatar'>" . Inicial($solicitud['nombre_real']) . "</span>";
-    echo "<div>" . Limpiar($solicitud['nombre_real']) . "<br><span class='info'>@" . Limpiar($solicitud['username']) . "</span></div></div>";
+
+    // quien me ha enviado la solicitud
+    echo "<div class='cuerpo persona'>";
+    echo "<span class='avatar'>" . Inicial($solicitud['nombre_real']) . "</span>";
+    echo "<div>";
+    echo Limpiar($solicitud['nombre_real']) . "<br>";
+    echo "<span class='info'>@" . Limpiar($solicitud['username']) . "</span>";
+    echo "</div>";
+    echo "</div>";
+
+    // dos formularios: uno para aceptar y otro para rechazar
     echo "<div class='acciones'>";
 
     echo "<form action='./responder_amistad.php' method='post' class='en-linea'>";
@@ -146,11 +172,22 @@ if (count($amigos) == 0) {
     }
 }
 
+// cada amigo con su enlace al perfil y el botón para abrir el chat
 foreach ($amigos as $fila) {
     echo "<div class='pregunta'>";
-    echo "<div class='cuerpo persona'><span class='avatar'>" . Inicial($fila['nombre_real']) . "</span>";
-    echo "<div><a href='./perfil.php?id=" . $fila['id'] . "'>" . Limpiar($fila['nombre_real']) . "</a><br><span class='info'>@" . Limpiar($fila['username']) . "</span></div></div>";
-    echo "<div class='acciones'><a class='boton' href='./chat.php?id=" . $fila['id'] . "'>Chat</a></div>";
+
+    echo "<div class='cuerpo persona'>";
+    echo "<span class='avatar'>" . Inicial($fila['nombre_real']) . "</span>";
+    echo "<div>";
+    echo "<a href='./perfil.php?id=" . $fila['id'] . "'>" . Limpiar($fila['nombre_real']) . "</a><br>";
+    echo "<span class='info'>@" . Limpiar($fila['username']) . "</span>";
+    echo "</div>";
+    echo "</div>";
+
+    echo "<div class='acciones'>";
+    echo "<a class='boton' href='./chat.php?id=" . $fila['id'] . "'>Chat</a>";
+    echo "</div>";
+
     echo "</div>";
 }
 

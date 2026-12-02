@@ -1,5 +1,7 @@
 <?php
 
+// Funciones que se usan en varias páginas de la web
+
 // Devuelve TRUE si el campo está vacío (o solo tiene espacios)
 function ValidaCampoVacio($campo) {
     if (trim($campo) == "") {
@@ -9,7 +11,8 @@ function ValidaCampoVacio($campo) {
     }
 }
 
-//Se usa SIEMPRE que se muestra en pantalla un texto escrito por un usuario.
+// Se usa SIEMPRE que se muestra en pantalla un texto escrito por un usuario.
+// htmlspecialchars cambia < > " ' por su código HTML, así nadie puede meter código en la página
 function Limpiar($texto) {
     return htmlspecialchars($texto, ENT_QUOTES, 'UTF-8');
 }
@@ -49,6 +52,7 @@ function SubirAdjuntos($conn, $campo, $idPregunta, $idRespuesta) {
         return;
     }
 
+    // como el input tiene "multiple", $_FILES trae un array con todos los archivos
     $total = count($_FILES[$campo]['name']);
 
     for ($i = 0; $i < $total; $i++) {
@@ -68,7 +72,10 @@ function SubirAdjuntos($conn, $campo, $idPregunta, $idRespuesta) {
 
         // Se le da un nombre único para que dos archivos con el mismo nombre no se pisen
         $nombreArchivo = uniqid() . "." . $extension;
+        // se mueve el archivo de la carpeta temporal a uploads
         move_uploaded_file($_FILES[$campo]['tmp_name'][$i], "../uploads/" . $nombreArchivo);
+
+        // y se guarda en la base de datos a qué pregunta o respuesta pertenece
 
         $sql = "INSERT INTO tbl_adjuntos (id_pregunta, id_respuesta, nombre_original, nombre_archivo) VALUES (:idpregunta, :idrespuesta, :original, :archivo)";
         $stmt = $conn->prepare($sql);
@@ -93,22 +100,25 @@ function MostrarAdjuntos($conn, $tipo, $id) {
     $stmt->execute();
     $adjuntos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    if (count($adjuntos) > 0) { 
-        echo "<div class='adjuntos'>"; 
-        foreach ($adjuntos as $adjunto) { 
-            $ruta = "../uploads/" . Limpiar($adjunto['nombre_archivo']); 
-            $extension = strtolower(pathinfo($adjunto['nombre_archivo'], PATHINFO_EXTENSION)); 
+    // si tiene adjuntos los pintamos dentro de un div
+    if (count($adjuntos) > 0) {
+        echo "<div class='adjuntos'>";
+        foreach ($adjuntos as $adjunto) {
+            $ruta = "../uploads/" . Limpiar($adjunto['nombre_archivo']);
+            $extension = strtolower(pathinfo($adjunto['nombre_archivo'], PATHINFO_EXTENSION));
 
-            if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif'))) { 
-                echo "<a href='" . $ruta . "' target='_blank'><img class='imagen-adjunta' src='" . $ruta . "' alt='" . Limpiar($adjunto['nombre_original']) . "'></a> "; 
-            } else { 
-                echo "<a class='archivo-adjunto' href='" . $ruta . "' target='_blank'>" . Limpiar($adjunto['nombre_original']) . "</a> "; 
-            } 
-        } 
-        echo "</div>"; 
-    } 
-} 
+            // si es una imagen se enseña la foto, si no, un enlace para abrir el archivo
+            if (in_array($extension, array('jpg', 'jpeg', 'png', 'gif'))) {
+                echo "<a href='" . $ruta . "' target='_blank'><img class='imagen-adjunta' src='" . $ruta . "' alt='" . Limpiar($adjunto['nombre_original']) . "'></a> ";
+            } else {
+                echo "<a class='archivo-adjunto' href='" . $ruta . "' target='_blank'>" . Limpiar($adjunto['nombre_original']) . "</a> ";
+            }
+        }
+        echo "</div>";
+    }
+}
 
-function Inicial($nombre) { 
-    return Limpiar(mb_strtoupper(mb_substr($nombre, 0, 1))); 
-} 
+// Devuelve la primera letra del nombre en mayúscula (se usa para el avatar)
+function Inicial($nombre) {
+    return Limpiar(mb_strtoupper(mb_substr($nombre, 0, 1)));
+}

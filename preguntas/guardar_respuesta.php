@@ -1,16 +1,19 @@
 <?php
 
+// Valida y guarda una respuesta (viene del formulario de ver_pregunta.php)
 include_once('../includes/comprobar_sesion.php');
 
+// Si no se viene del formulario, se vuelve al listado
 if (!filter_has_var(INPUT_POST, 'responder')) {
     header('Location: ./preguntas.php');
     exit();
 }
 
+// Se recogen los datos del formulario
 $idPregunta = $_POST['id_pregunta'];
 $texto = trim($_POST['texto']);
 
-// La pregunta tiene que existir
+// La pregunta tiene que existir (por si alguien cambia el id oculto)
 $stmt = $conn->prepare("SELECT id FROM tbl_preguntas WHERE id = :id");
 $stmt->bindParam(':id', $idPregunta);
 $stmt->execute();
@@ -30,6 +33,7 @@ if (mb_strlen($texto) > 500) {
 }
 
 // Se guarda la respuesta y sus adjuntos en una transacción
+// (si algo falla, rollBack deshace todo)
 try {
     $conn->beginTransaction();
 
@@ -40,13 +44,15 @@ try {
     $stmt->bindParam(':texto', $texto);
     $stmt->execute();
 
+    // id de la respuesta que se acaba de crear, para enlazar los adjuntos
     $idRespuesta = $conn->lastInsertId();
 
     // Adjuntos de la respuesta (no son de una pregunta -> null)
     SubirAdjuntos($conn, 'adjuntos', null, $idRespuesta);
 
-    $conn->commit();
+    $conn->commit(); // confirma los cambios
 
+    // volvemos a la pregunta para ver la respuesta
     header('Location: ./ver_pregunta.php?id=' . $idPregunta);
     exit();
 

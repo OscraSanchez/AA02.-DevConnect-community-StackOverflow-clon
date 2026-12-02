@@ -18,6 +18,7 @@ if (isset($_SESSION['id_usuario'])) {
 </head>
 <body class="portada">
 
+<!-- ventana del login: a la izquierda el texto de bienvenida y a la derecha el formulario -->
 <div class="tarjeta-auth">
     <div class="lado-azul">
         <h1>&lt;/&gt; DevConnect</h1>
@@ -32,16 +33,26 @@ if (isset($_SESSION['id_usuario'])) {
     <div class="lado-form">
         <h2>Iniciar sesión</h2>
 
-        <?php if (isset($_GET['registrado'])) {echo "<p class='ok'>Registro completado. Ya puedes iniciar sesión.</p>"; } ?>
-        <?php if (isset($_GET['loginMal'])) {echo "<p class='error'>Usuario o contraseña incorrectos.</p>"; } ?>
+        <?php
+        // mensajes que llegan por la url (desde validar_registro.php o validar_login.php)
+        if (isset($_GET['registrado'])) {
+            echo "<p class='ok'>Registro completado. Ya puedes iniciar sesión.</p>";
+        }
+        if (isset($_GET['loginMal'])) {
+            echo "<p class='error'>Usuario o contraseña incorrectos.</p>";
+        }
+        ?>
 
+        <!-- el formulario se envía a validar_login.php, que comprueba el usuario y la contraseña -->
         <form action="./validar_login.php" method="post">
+            <!-- required hace que el navegador no deje enviar el formulario vacío -->
             <label for="username">Nombre de usuario</label>
             <input type="text" id="username" name="username" maxlength="30" required>
 
             <label for="password">Contraseña</label>
             <input type="password" id="password" name="password" required>
 
+            <!-- el name="entrar" lo usa validar_login.php para saber que venimos del formulario -->
             <input type="submit" value="Entrar" name="entrar" class="grande">
         </form>
 

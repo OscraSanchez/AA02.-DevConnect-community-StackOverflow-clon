@@ -1,5 +1,7 @@
 # DevConnect
 
+![Portada de DevConnect](img/portada.png)
+
 Proyecto de la actividad 02 de M0613 Desarrollo web en entorno servidor (DAW2).
 
 ## De que va

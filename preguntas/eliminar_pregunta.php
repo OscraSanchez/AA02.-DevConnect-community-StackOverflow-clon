@@ -1,12 +1,15 @@
 <?php
 
+// Elimina una pregunta (solo si es del usuario conectado) con sus respuestas y archivos
 include_once('../includes/comprobar_sesion.php');
 
+// Si no llega el id de la pregunta, se vuelve a mis preguntas
 if (!filter_has_var(INPUT_POST, 'id')) {
     header('Location: ./mis_preguntas.php');
     exit();
 }
 
+// id de la pregunta que se quiere borrar
 $id = $_POST['id'];
 
 try {
@@ -31,6 +34,7 @@ try {
     $stmt->execute();
     $adjuntos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // unlink borra el archivo de la carpeta
     foreach ($adjuntos as $adjunto) {
         unlink("../uploads/" . $adjunto['nombre_archivo']);
     }
@@ -42,6 +46,7 @@ try {
     $stmt->bindParam(':idusuario', $_SESSION['id_usuario']);
     $stmt->execute();
 
+    // volvemos a mis preguntas con el mensaje de eliminada
     header('Location: ./mis_preguntas.php?eliminada=true');
     exit();
 
